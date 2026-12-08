@@ -1,0 +1,396 @@
+{
+  "name": "code-trail",
+  "displayName": "Code Trail",
+  "description": "Keep the question you are answering, and what you learn, while you read unfamiliar Java and TypeScript code.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeTrail.start",
+        "title": "Start Trail",
+        "category": "Code Trail",
+        "icon": "$(add)"
+      },
+      {
+        "command": "codeTrail.goToDefinition",
+        "title": "Go to Definition (recorded)",
+        "category": "Code Trail"
+      },
+      {
+        "command": "codeTrail.findReferences",
+        "title": "Find References (recorded)",
+        "category": "Code Trail"
+      },
+      {
+        "command": "codeTrail.goToImplementation",
+        "title": "Go to Implementation (recorded)",
+        "category": "Code Trail"
+      },
+      {
+        "command": "codeTrail.addSpot",
+        "title": "Add This Spot",
+        "category": "Code Trail",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "codeTrail.addNote",
+        "title": "Add Note",
+        "category": "Code Trail",
+        "icon": "$(note)"
+      },
+      {
+        "command": "codeTrail.park",
+        "title": "Park a Side Question",
+        "category": "Code Trail",
+        "icon": "$(question)"
+      },
+      {
+        "command": "codeTrail.toggleFlag",
+        "title": "Flag / Unflag Spot",
+        "category": "Code Trail",
+        "icon": "$(bookmark)"
+      },
+      {
+        "command": "codeTrail.takeMeBack",
+        "title": "Take Me Back (last fork or flag)",
+        "category": "Code Trail",
+        "icon": "$(debug-step-back)"
+      },
+      {
+        "command": "codeTrail.openNode",
+        "title": "Go to Spot",
+        "category": "Code Trail"
+      },
+      {
+        "command": "codeTrail.removeNode",
+        "title": "Remove Spot",
+        "category": "Code Trail",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "codeTrail.resolveParked",
+        "title": "Mark Parked Question Done",
+        "category": "Code Trail",
+        "icon": "$(check)"
+      },
+      {
+        "command": "codeTrail.unresolveParked",
+        "title": "Reopen Parked Question",
+        "category": "Code Trail",
+        "icon": "$(circle-large-outline)"
+      },
+      {
+        "command": "codeTrail.end",
+        "title": "End Trail…",
+        "category": "Code Trail",
+        "icon": "$(pass)"
+      },
+      {
+        "command": "codeTrail.open",
+        "title": "Open or Search Saved Trails…",
+        "category": "Code Trail",
+        "icon": "$(search)"
+      },
+      {
+        "command": "codeTrail.search",
+        "title": "Search Saved Trails…",
+        "category": "Code Trail",
+        "icon": "$(search)"
+      },
+      {
+        "command": "codeTrail.export",
+        "title": "Export Trail to Markdown…",
+        "category": "Code Trail",
+        "icon": "$(export)"
+      },
+      {
+        "command": "codeTrail.delete",
+        "title": "Delete Trail",
+        "category": "Code Trail",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "codeTrail.recheck",
+        "title": "Recheck Spots After Edits",
+        "category": "Code Trail",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codeTrail",
+          "title": "Code Trail",
+          "icon": "$(compass)"
+        }
+      ]
+    },
+    "views": {
+      "codeTrail": [
+        {
+          "id": "codeTrail.trail",
+          "name": "Trail"
+        },
+        {
+          "id": "codeTrail.saved",
+          "name": "Saved Trails"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "codeTrail.trail",
+        "contents": "No active trail.\n[Start a trail](command:codeTrail.start)\n[Open a saved trail](command:codeTrail.open)",
+        "when": "!codeTrail.active"
+      },
+      {
+        "view": "codeTrail.trail",
+        "contents": "Jump with F12 / Shift+F12 / Ctrl+F12, or add this spot with Ctrl+Alt+A.",
+        "when": "codeTrail.active"
+      },
+      {
+        "view": "codeTrail.saved",
+        "contents": "No saved trails yet."
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "codeTrail.start",
+          "when": "view == codeTrail.trail && !codeTrail.active",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeTrail.takeMeBack",
+          "when": "view == codeTrail.trail && codeTrail.active",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeTrail.addSpot",
+          "when": "view == codeTrail.trail && codeTrail.active",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codeTrail.end",
+          "when": "view == codeTrail.trail && codeTrail.active",
+          "group": "navigation@3"
+        },
+        {
+          "command": "codeTrail.export",
+          "when": "view == codeTrail.trail && codeTrail.active",
+          "group": "1_more@1"
+        },
+        {
+          "command": "codeTrail.recheck",
+          "when": "view == codeTrail.trail && codeTrail.active",
+          "group": "1_more@2"
+        },
+        {
+          "command": "codeTrail.start",
+          "when": "view == codeTrail.trail && codeTrail.active",
+          "group": "1_more@3"
+        },
+        {
+          "command": "codeTrail.open",
+          "when": "view == codeTrail.saved",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "codeTrail.addNote",
+          "when": "view == codeTrail.trail && viewItem =~ /^node/",
+          "group": "inline@1"
+        },
+        {
+          "command": "codeTrail.toggleFlag",
+          "when": "view == codeTrail.trail && viewItem =~ /^node/",
+          "group": "inline@2"
+        },
+        {
+          "command": "codeTrail.park",
+          "when": "view == codeTrail.trail && viewItem =~ /^node/",
+          "group": "1_edit@1"
+        },
+        {
+          "command": "codeTrail.removeNode",
+          "when": "view == codeTrail.trail && viewItem =~ /^node/",
+          "group": "9_remove@1"
+        },
+        {
+          "command": "codeTrail.resolveParked",
+          "when": "view == codeTrail.trail && viewItem == parked",
+          "group": "inline@1"
+        },
+        {
+          "command": "codeTrail.unresolveParked",
+          "when": "view == codeTrail.trail && viewItem == parked.done",
+          "group": "inline@1"
+        },
+        {
+          "command": "codeTrail.export",
+          "when": "view == codeTrail.saved",
+          "group": "inline@1"
+        },
+        {
+          "command": "codeTrail.delete",
+          "when": "view == codeTrail.saved",
+          "group": "9_remove@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codeTrail.openNode",
+          "when": "false"
+        },
+        {
+          "command": "codeTrail.resolveParked",
+          "when": "false"
+        },
+        {
+          "command": "codeTrail.unresolveParked",
+          "when": "false"
+        },
+        {
+          "command": "codeTrail.removeNode",
+          "when": "false"
+        },
+        {
+          "command": "codeTrail.delete",
+          "when": "false"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "codeTrail.goToDefinition",
+          "when": "codeTrail.active",
+          "group": "navigation@0"
+        },
+        {
+          "command": "codeTrail.findReferences",
+          "when": "codeTrail.active",
+          "group": "navigation@0"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "codeTrail.goToDefinition",
+        "key": "f12",
+        "mac": "f12",
+        "when": "codeTrail.active && config.codeTrail.useStandardKeys && editorTextFocus && editorLangId =~ /^(java|typescript|typescriptreact)$/"
+      },
+      {
+        "command": "codeTrail.findReferences",
+        "key": "shift+f12",
+        "mac": "shift+f12",
+        "when": "codeTrail.active && config.codeTrail.useStandardKeys && editorTextFocus && editorLangId =~ /^(java|typescript|typescriptreact)$/"
+      },
+      {
+        "command": "codeTrail.goToImplementation",
+        "key": "ctrl+f12",
+        "mac": "cmd+f12",
+        "when": "codeTrail.active && config.codeTrail.useStandardKeys && editorTextFocus && editorLangId =~ /^(java|typescript|typescriptreact)$/"
+      },
+      {
+        "command": "codeTrail.goToDefinition",
+        "key": "ctrl+alt+d",
+        "mac": "cmd+alt+d",
+        "when": "editorTextFocus && codeTrail.active"
+      },
+      {
+        "command": "codeTrail.findReferences",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus && codeTrail.active"
+      },
+      {
+        "command": "codeTrail.addNote",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n",
+        "when": "codeTrail.active"
+      },
+      {
+        "command": "codeTrail.addSpot",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+alt+a",
+        "when": "editorTextFocus && codeTrail.active"
+      },
+      {
+        "command": "codeTrail.takeMeBack",
+        "key": "ctrl+alt+b",
+        "mac": "cmd+alt+b",
+        "when": "codeTrail.active"
+      },
+      {
+        "command": "codeTrail.toggleFlag",
+        "key": "ctrl+alt+f",
+        "mac": "cmd+alt+f",
+        "when": "codeTrail.active"
+      },
+      {
+        "command": "codeTrail.park",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p",
+        "when": "codeTrail.active"
+      }
+    ],
+    "configuration": {
+      "title": "Code Trail",
+      "properties": {
+        "codeTrail.useStandardKeys": {
+          "type": "boolean",
+          "default": true,
+          "description": "While a trail is active, F12 / Shift+F12 / Ctrl+F12 in Java and TypeScript files go through Code Trail so the jump is recorded."
+        },
+        "codeTrail.previewPicks": {
+          "type": "boolean",
+          "default": true,
+          "description": "Preview each result while choosing between several definitions or references."
+        },
+        "codeTrail.symbolTimeoutMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 0,
+          "description": "How long to wait for a language server (e.g. Java, while it starts) to return document symbols."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "npm run compile && mocha \"out/test/unit/**/*.test.js\"",
+    "test:integration": "npm run compile && node out/test/integration/runTests.js",
+    "check:lsp:ts": "node scripts/lsp-smoke.mjs ts",
+    "check:lsp:java": "node scripts/lsp-smoke.mjs java",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "1.85",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "mocha": "^12.0.3",
+    "typescript": "^5.9.3",
+    "typescript-language-server": "^6.1.0",
+    "vscode-jsonrpc": "^8.2.1"
+  }
+}

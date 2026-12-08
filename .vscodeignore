@@ -1,0 +1,9 @@
+src/**
+test/**
+test-fixtures/**
+scripts/**
+out/test/**
+**/*.map
+.vscode-test/**
+tsconfig.json
+node_modules/**
